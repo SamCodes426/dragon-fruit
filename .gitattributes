@@ -1,0 +1,19 @@
+# Normalise line endings so the repo stays LF regardless of contributor OS.
+* text=auto eol=lf
+
+# Shell scripts and git hooks must never get CRLF.
+*.sh text eol=lf
+.husky/* text eol=lf
+
+# Treat these as binary — no diffing, no EOL conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Keep lockfile diffs out of code review.
+package-lock.json linguist-generated=true -diff

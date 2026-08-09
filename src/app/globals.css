@@ -1,26 +1,244 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Brand palette. Warm cream ground, deep forest structure, dragon-fruit pink
+  strictly as an accent. Everything downstream uses the semantic tokens below,
+  so a rebrand means editing this block only.
+*/
+@theme {
+  /* Raw palette */
+  --color-cream: #faf6ee;
+  --color-sand: #f1e7d6;
+  --color-wheat: #e4d5ba;
+  --color-clay: #a97545;
+  --color-bark: #6a492e;
+
+  --color-forest-deep: #12281c;
+  --color-forest: #1e3d2b;
+  --color-leaf: #3f6b45;
+  --color-moss: #8aa36a;
+  --color-sage: #c3cfae;
+
+  --color-flesh: #d31f6b;
+  --color-flesh-deep: #a81454;
+  --color-blush: #f6dce7;
+
+  --color-ink: #23201c;
+  --color-stone: #6b655c;
+
+  /* Semantic tokens */
+  --color-background: var(--color-cream);
+  --color-surface: #fffcf7;
+  --color-foreground: var(--color-ink);
+  --color-muted: var(--color-sand);
+  --color-muted-foreground: var(--color-stone);
+  --color-border: #e6dac6;
+  --color-primary: var(--color-forest);
+  --color-primary-foreground: var(--color-cream);
+  --color-accent: var(--color-flesh);
+  --color-accent-foreground: #fff8fb;
+  --color-ring: var(--color-leaf);
+  --color-destructive: #b3261e;
+
+  /* Type */
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid editorial scale — headings resize with the viewport, no breakpoints. */
+  --text-display-sm: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
+  --text-display-sm--line-height: 1.15;
+  --text-display: clamp(2.15rem, 1.55rem + 2.6vw, 3.5rem);
+  --text-display--line-height: 1.1;
+  --text-display-lg: clamp(2.6rem, 1.7rem + 3.9vw, 4.75rem);
+  --text-display-lg--line-height: 1.05;
+  --text-display-xl: clamp(3rem, 1.8rem + 5.2vw, 6rem);
+  --text-display-xl--line-height: 1;
+
+  --radius-organic: 1.75rem;
+
+  --shadow-lift:
+    0 1px 2px rgb(35 32 28 / 0.04), 0 12px 32px -12px rgb(35 32 28 / 0.14);
+  --shadow-float:
+    0 2px 4px rgb(35 32 28 / 0.05), 0 24px 60px -20px rgb(35 32 28 / 0.22);
+
+  --ease-organic: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html {
+    scroll-behavior: smooth;
+    /* Sticky header height, so in-page anchors don't land under the nav. */
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-leaf);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Inputs on iOS zoom the viewport below 16px. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --- Layout utilities -------------------------------------------------- */
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 80rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility container-prose {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 44rem;
+}
+
+/** Consistent vertical rhythm between major sections. */
+@utility section {
+  padding-block: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+}
+
+@utility section-sm {
+  padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+}
+
+/* --- Surface treatments ------------------------------------------------- */
+
+/**
+ * Fine film grain. Keeps large flat colour fields from looking digital;
+ * the data URI avoids a network request.
+ */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  }
+}
+
+/** Editorial body copy inside long-form sections. */
+@utility prose-farm {
+  color: var(--color-stone);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+
+  & p + p {
+    margin-top: 1.25em;
+  }
+
+  & strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+}
+
+/* --- Motion ------------------------------------------------------------- */
+
+/**
+ * Scroll reveal. Elements start slightly low and faded; the `Reveal`
+ * component adds `data-revealed` when they enter the viewport. Content is
+ * fully visible without JavaScript because the hidden state is only applied
+ * when the component has marked itself active.
+ */
+@utility reveal {
+  &[data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+
+  &[data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  transition:
+    opacity 0.8s var(--ease-organic),
+    transform 0.8s var(--ease-organic);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/** Slow ken-burns drift for hero imagery. */
+@keyframes drift {
+  from {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.2%, -1.6%, 0);
+  }
+}
+
+@utility animate-drift {
+  animation: drift 28s var(--ease-organic) infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transform: scale(1.06);
+  }
 }
